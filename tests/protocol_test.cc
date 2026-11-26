@@ -219,6 +219,34 @@ int main(int argc, char **argv)
 		CHECK(r.reply.content["execution_count"] == 6, "user_expressions: execution count unchanged");
 	}
 
+	// history_request: what ran before, for frontends and helpers that attach later
+	{
+		Message h = c.request(c.shell, "history_request",
+		                      {{"hist_access_type", "range"}, {"session", 0}, {"start", 1},
+		                       {"stop", 1000000}, {"output", false}, {"raw", true}});
+		c.iopub_for(h);
+		json hist = h.content["history"];
+		CHECK(h.type() == "history_reply" && h.content["status"] == "ok", "history_reply ok");
+		CHECK(hist.size() == 6 && hist[0][1] == 1 && hist[0][2] == "factor(x^4-1)",
+		      "history: range lists stored cells in order, numbered by execution count");
+		bool helper = false;
+		for (auto &e : hist)
+			helper |= e[2] == "";
+		CHECK(!helper, "history: silent requests are not stored");
+		Message t = c.request(c.shell, "history_request",
+		                      {{"hist_access_type", "tail"}, {"n", 2}, {"output", false}, {"raw", true}});
+		c.iopub_for(t);
+		CHECK(t.content["history"].size() == 2 && t.content["history"][1][2] == "a+1", "history: tail n");
+		Message s = c.request(c.shell, "history_request",
+		                      {{"hist_access_type", "search"}, {"pattern", "a*"}, {"output", false},
+		                       {"raw", true}});
+		c.iopub_for(s);
+		bool all_a = !s.content["history"].empty();
+		for (auto &e : s.content["history"])
+			all_a &= e[2].get<std::string>().rfind("a", 0) == 0;
+		CHECK(all_a, "history: search by glob");
+	}
+
 	r = c.execute("print(\"hello\"); 7");
 	auto *st = r.find("stream");
 	CHECK(st && st->content["text"].get<std::string>().find("hello") != std::string::npos, "print goes to stdout stream");

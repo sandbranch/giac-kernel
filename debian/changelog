@@ -1,3 +1,11 @@
+giac-kernel (0.2.2) unstable; urgency=medium
+
+  * Answer history_request with the code of this session's cells (range,
+    tail and search), so frontends and tools such as mathbuddy that attach
+    later can see what ran before.
+
+ -- David Sandquist <sandquist@gmail.com>  Thu, 26 Nov 2026 22:20:11 +0100
+
 giac-kernel (0.2.1) unstable; urgency=medium
 
   * Evaluate user_expressions in execute_reply, so frontends and tools

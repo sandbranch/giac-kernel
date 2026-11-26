@@ -156,7 +156,7 @@ private:
 		else if (t == "is_complete_request")
 			on_is_complete(m);
 		else if (t == "history_request")
-			reply(shell_, "history_reply", {{"status", "ok"}, {"history", json::array()}}, m);
+			reply(shell_, "history_reply", {{"status", "ok"}, {"history", history(m.content)}}, m);
 		else if (t == "comm_info_request")
 			reply(shell_, "comm_info_reply", {{"status", "ok"}, {"comms", json::object()}}, m);
 		else if (t == "shutdown_request") {  // older clients send it on shell
@@ -171,8 +171,10 @@ private:
 		std::string code = m.content.value("code", "");
 		bool silent = m.content.value("silent", false);
 		bool store = m.content.value("store_history", true) && !silent;
-		if (store)
+		if (store) {
 			++count_;
+			history_.emplace_back(count_, code);
+		}
 		if (!silent)
 			publish("execute_input", {{"code", code}, {"execution_count", count_}}, m);
 
@@ -204,6 +206,66 @@ private:
 		       {"user_expressions", user_expressions(m)},
 		       {"payload", json::array()}},
 		      m);
+	}
+
+	// history_request: the code of this session's stored cells, so a
+	// frontend or helper (mathbuddy) attaching later can see what ran
+	// before. One session, numbered 1 (0 asks for the current one); outputs
+	// are not kept, so with output=true each output is null.
+	json history(const json &c) const
+	{
+		const std::string type = c.value("hist_access_type", "tail");
+		const bool output = c.value("output", false);
+		auto entry = [&](const std::pair<long, std::string> &h) {
+			return output ? json::array({1, h.first, json::array({h.second, nullptr})})
+			              : json::array({1, h.first, h.second});
+		};
+		json out = json::array();
+		if (type == "range") {
+			long session = c.value("session", 0L);
+			if (session != 0 && session != 1)
+				return out;
+			long start = c.value("start", 1L);
+			long stop = c.contains("stop") && c["stop"].is_number() ? c["stop"].get<long>() : count_ + 1;
+			for (auto &h : history_)
+				if (h.first >= start && h.first < stop)
+					out.push_back(entry(h));
+		} else if (type == "tail" || type == "search") {
+			const std::string pattern = c.value("pattern", "*");
+			const bool unique = c.value("unique", false);
+			long n = c.contains("n") && c["n"].is_number() ? c["n"].get<long>() : -1;
+			std::vector<const std::pair<long, std::string> *> hits;
+			for (auto it = history_.rbegin(); it != history_.rend(); ++it) {
+				if (n >= 0 && (long)hits.size() >= n)
+					break;
+				if (type == "search" && !glob(pattern, it->second))
+					continue;
+				if (unique && std::any_of(hits.begin(), hits.end(),
+				                          [&](auto *h) { return h->second == it->second; }))
+					continue;
+				hits.push_back(&*it);
+			}
+			for (auto it = hits.rbegin(); it != hits.rend(); ++it)
+				out.push_back(entry(**it));
+		}
+		return out;
+	}
+
+	// fnmatch-style: * any run, ? one character (history search patterns).
+	static bool glob(const std::string &p, const std::string &s, size_t i = 0, size_t j = 0)
+	{
+		while (i < p.size()) {
+			if (p[i] == '*') {
+				for (size_t k = j; k <= s.size(); ++k)
+					if (glob(p, s, i + 1, k))
+						return true;
+				return false;
+			}
+			if (j >= s.size() || (p[i] != '?' && p[i] != s[j]))
+				return false;
+			++i, ++j;
+		}
+		return j == s.size();
 	}
 
 	// Evaluate the request's user_expressions after the code ran, as the
@@ -338,6 +400,7 @@ private:
 	void *shell_ = nullptr, *stdin_ = nullptr, *iopub_ = nullptr;
 	json kernel_info_;
 	long count_ = 0;
+	std::vector<std::pair<long, std::string>> history_;
 	std::thread hb_thread_, control_thread_;
 };
 
