@@ -201,9 +201,45 @@ private:
 		reply(shell_, "execute_reply",
 		      {{"status", "ok"},
 		       {"execution_count", count_},
-		       {"user_expressions", json::object()},
+		       {"user_expressions", user_expressions(m)},
 		       {"payload", json::array()}},
 		      m);
+	}
+
+	// Evaluate the request's user_expressions after the code ran, as the
+	// protocol asks: name -> {status, data, metadata} or an error. Frontends
+	// and helpers (mathbuddy) use this to look at variables without running
+	// anything visible: nothing is published and the count doesn't move.
+	json user_expressions(const Message &m)
+	{
+		json out = json::object();
+		auto it = m.content.find("user_expressions");
+		if (it == m.content.end() || !it->is_object())
+			return out;
+		for (auto &kv : it->items()) {
+			if (!kv.value().is_string()) {
+				out[kv.key()] = {{"status", "error"},
+				                 {"ename", "TypeError"},
+				                 {"evalue", "user expression must be a string"},
+				                 {"traceback", json::array()}};
+				continue;
+			}
+			EvalResult r = engine_.execute(kv.value().get<std::string>());
+			if (!r.ok) {
+				out[kv.key()] = {{"status", "error"},
+				                 {"ename", r.ename},
+				                 {"evalue", r.evalue},
+				                 {"traceback", json::array({r.ename + ": " + r.evalue})}};
+				continue;
+			}
+			json data = json::object();
+			for (auto &d : r.data)
+				data[d.first] = d.second;
+			if (data.empty())  // "Done" or a quiet ":;": still a value, just nothing to show
+				data["text/plain"] = "";
+			out[kv.key()] = {{"status", "ok"}, {"data", data}, {"metadata", json::object()}};
+		}
+		return out;
 	}
 
 	void on_complete(const Message &m)

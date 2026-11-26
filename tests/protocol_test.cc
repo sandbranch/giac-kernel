@@ -195,6 +195,30 @@ int main(int argc, char **argv)
 	r = c.execute("a^2");
 	CHECK(r.result("text/plain") == "9", "variables persist between cells");
 
+	// user_expressions: how a helper looks at variables without running anything visible
+	{
+		Message ue = c.request(c.shell, "execute_request",
+		                       {{"code", ""}, {"silent", true}, {"store_history", false},
+		                        {"user_expressions", {{"a", "a"}, {"sq", "a^2"}, {"vars", "VARS()"},
+		                                              {"bad", "a:=;"}, {"num", 5}}},
+		                        {"allow_stdin", false}});
+		auto pub = c.iopub_for(ue);
+		json u = ue.content["user_expressions"];
+		CHECK(u["a"]["status"] == "ok" && u["a"]["data"]["text/plain"] == "3", "user_expressions: a variable");
+		CHECK(u["sq"]["data"]["text/plain"] == "9", "user_expressions: an expression");
+		CHECK(u["vars"]["status"] == "ok" &&
+		          u["vars"]["data"]["text/plain"].get<std::string>().find('a') != std::string::npos,
+		      "user_expressions: VARS() lists the variables");
+		CHECK(u["bad"]["status"] == "error" && u["bad"]["ename"] == "SyntaxError", "user_expressions: error per entry");
+		CHECK(u["num"]["status"] == "error" && u["num"]["ename"] == "TypeError", "user_expressions: non-string rejected");
+		bool visible = false;
+		for (auto &m : pub)
+			visible |= m.type() == "execute_result" || m.type() == "stream" || m.type() == "execute_input";
+		CHECK(!visible, "user_expressions: nothing published");
+		r = c.execute("a+1");
+		CHECK(r.reply.content["execution_count"] == 6, "user_expressions: execution count unchanged");
+	}
+
 	r = c.execute("print(\"hello\"); 7");
 	auto *st = r.find("stream");
 	CHECK(st && st->content["text"].get<std::string>().find("hello") != std::string::npos, "print goes to stdout stream");
