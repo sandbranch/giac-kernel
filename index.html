@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>giac-kernel: a Jupyter kernel for the Giac computer algebra system</title>
+<meta name="description" content="A Jupyter kernel for Giac, the computer algebra system behind Xcas and the HP Prime. One small native program linked against libgiac: no Python and no Jupyter installation needed. Typeset results, SVG plots, 3D surfaces, completion, help and interrupts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbranch.github.io/giac-kernel/">
+<meta property="og:title" content="giac-kernel: a Jupyter kernel for Giac">
+<meta property="og:description" content="Giac in any Jupyter client: jotter, JupyterLab, VS Code. One native program, no Python needed. Typeset results, SVG plots and 3D surfaces.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="crumb">Jupyter kernel / C++ / GPL-3.0-or-later / <a href="https://github.com/sandbranch">sandbranch</a></p>
+    <h1>giac-kernel</h1>
+    <p class="sub">A Jupyter kernel for the <a href="https://www-fourier.univ-grenoble-alpes.fr/~parisse/giac.html">Giac</a> computer algebra system</p>
+    <p class="lede">Giac is the computer algebra system behind Xcas and the HP&nbsp;Prime.
+    giac-kernel puts it in any notebook that speaks the Jupyter protocol. It is
+    one small native program linked against libgiac: no Python and no Jupyter
+    installation needed. It was written for
+    <a href="https://github.com/samox73/jotter">jotter</a>, the terminal notebook,
+    and works the same in JupyterLab or VS&nbsp;Code.</p>
+    <nav class="links" aria-label="Links">
+      <a href="https://github.com/sandbranch/giac-kernel">source</a>
+      <a href="#install">install</a>
+      <a href="https://github.com/sandbranch/giac-kernel/issues">issues</a>
+      <a href="https://github.com/sandbranch/giac-kernel/blob/main/examples/demo.ipynb">example notebook</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="notebook">
+  <h2>Cells are plain Giac</h2>
+  <p>Below is a real session: every result on this page was produced by
+  giac-kernel 0.2.2 with Giac 1.9.0, captured over the Jupyter protocol
+  and shown as the kernel sent it. Results come back as text and as LaTeX
+  (typeset here as MathML); hover a result to see its plain text form.</p>
+
+  <div class="notebook">
+<div class="cell"><div class="in"><span class="p">In [1]</span><pre><code>factor(x^4-1)</code></pre></div><div class="out"><span class="p">Out[1]</span><div class="res"><div class="math" title="(x-1)*(x+1)*(x^2+1)"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mo fence="true">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo fence="true">)</mo></mrow><mrow><mo fence="true">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo fence="true">)</mo></mrow><mrow><mo fence="true">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\left(x-1\right) \left(x+1\right) \left(x^{2}+1\right)</annotation></semantics></math></span></div></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [2]</span><pre><code>desolve(y&#x27;&#x27;+y=0,y)</code></pre></div><div class="out"><span class="p">Out[2]</span><div class="res"><div class="math" title="c_0*cos(x)+c_1*sin(x)"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>c</mi><mn>0</mn></msub><mi>cos</mi><mo>⁡</mo><mspace width="0.17em"></mspace><mi>x</mi><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mi>sin</mi><mo>⁡</mo><mspace width="0.17em"></mspace><mi>x</mi></mrow><annotation encoding="application/x-tex">c_{0} \cos x+c_{1} \sin x</annotation></semantics></math></span></div></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [3]</span><pre><code>int(sin(x)/x,x,0,inf)</code></pre></div><div class="out"><span class="p">Out[3]</span><div class="res"><pre class="stream">No checks were made for singular points of antiderivative Si(x) for definite integration in [0,+infinity]</pre><div class="math" title="pi/2"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mi>π</mi><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{\pi }{2}</annotation></semantics></math></span></div></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [4]</span><pre><code>[[1,2],[3,4]]^-1</code></pre></div><div class="out"><span class="p">Out[4]</span><div class="res"><div class="math" title="[[-2,1],[3/2,-1/2]]"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>2</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>3</mn><mn>2</mn></mfrac></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><annotation encoding="application/x-tex">\left[\begin{array}{cc}-2&amp;1\\\frac{3}{2}&amp;-\frac{1}{2}\end{array}\right]</annotation></semantics></math></span></div></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [5]</span><pre><code>sum(1/k^2,k,1,inf)</code></pre></div><div class="out"><span class="p">Out[5]</span><div class="res"><div class="math" title="1/6*pi^2"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>π</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{1}{6} \pi ^{2}</annotation></semantics></math></span></div></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [6]</span><pre><code>solve(x^3-6x^2+11x-6=0,x)</code></pre></div><div class="out"><span class="p">Out[6]</span><div class="res"><div class="math" title="list[1,2,3]"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="true">[</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo fence="true">]</mo></mrow><annotation encoding="application/x-tex">\left[1,2,3\right]</annotation></semantics></math></span></div></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [7]</span><pre><code>a:=3:;</code></pre></div><div class="out quiet"><span class="p"></span><div class="res note">nothing shown: a trailing <code>:;</code> suppresses the result, as in Xcas</div></div></div>
+<div class="cell"><div class="in"><span class="p">In [8]</span><pre><code>a:=3;b:=a+1</code></pre></div><div class="out"><span class="p">Out[8]</span><div class="res"><div class="math" title="3,4"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>3</mn><mo separator="true">,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3,4</annotation></semantics></math></span></div></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [9]</span><pre><code>plot([sin(x),cos(x)],x=-pi..pi)</code></pre></div><div class="out"><span class="p">Out[9]</span><div class="res"><img class="plot" src="img/plot2d.svg" width="590" height="363" alt="sin(x) and cos(x) from minus pi to pi, as drawn by Giac"></div></div></div>
+<div class="cell"><div class="in"><span class="p">In [10]</span><pre><code>1/0+</code></pre></div><div class="out"><span class="p">Out[10]</span><div class="res"><pre class="err">SyntaxError: syntax error at end of input</pre></div></div></div>
+  </div>
+  <p class="aside">Cell 3 shows Giac's own warning arriving as the cell's
+  output; cell 10 is a syntax error reported as an error, with Giac's message.</p>
+</section>
+
+<section id="features">
+  <h2>What it does</h2>
+  <ul class="feats">
+    <li><b>Typeset results.</b> Every value as plain text and as LaTeX
+    (<code>text/latex</code>), so each front end shows the best it can.</li>
+    <li><b>2D graphics as SVG</b>, from <code>plot</code>, <code>plotparam</code>,
+    <code>plotpolar</code> and the rest, fitted to the plot.</li>
+    <li><b>3D surfaces and curves</b> as a shaded SVG picture (see below).</li>
+    <li><b>Output and errors.</b> <code>print()</code> and Giac's warnings
+    appear as the cell's output; syntax and evaluation errors as errors.</li>
+    <li><b>Tab completion</b> over Giac's ~1900 commands and your own variables.</li>
+    <li><b>Help</b> with <code>?factor</code> in a cell, or the client's docs
+    key (Shift+Tab in jotter).</li>
+    <li><b>Interrupts</b> stop a long computation, by signal or by
+    <code>interrupt_request</code>; the kernel keeps answering heartbeats
+    and shutdown while it computes.</li>
+    <li><b>Several statements in a cell</b> show their results as a sequence,
+    as Giac's own console does; a trailing <code>:;</code> shows nothing.</li>
+  </ul>
+</section>
+
+<section id="plot3d">
+  <h2>3D, drawn by the kernel</h2>
+  <div class="split">
+    <figure>
+      <img src="img/plot3d.svg" width="560" height="440" loading="lazy" alt="The saddle surface z = x squared minus y squared, shaded, with axes, as drawn by giac-kernel">
+      <figcaption><code>plotfunc(x^2-y^2,[x,y])</code>, as the kernel returns it.</figcaption>
+    </figure>
+    <div>
+      <p>libgiac has no 3D export. So for <code>plotfunc</code> of two
+      variables and for 3D <code>plotparam</code>, the kernel takes the
+      parametrization Giac returns, samples it on a 48&nbsp;&times;&nbsp;48 grid
+      (400 points for a curve), shades and depth-sorts the facets, and writes a
+      static SVG picture itself (<code>src/plot3d.cc</code>).</p>
+      <p>Other 3D objects (points, spheres, planes) are not drawn yet.</p>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>Build the Debian package in a clean container (needs Docker):</p>
+<pre class="sh"><code>git clone https://github.com/sandbranch/giac-kernel
+cd giac-kernel
+tools/build-deb.sh                  # Ubuntu 26.04
+tools/build-deb.sh debian:trixie    # Debian 13
+sudo apt install ./dist/ubuntu-26.04/giac-kernel_*.deb</code></pre>
+  <p>It installs <code>/usr/bin/giac-kernel</code> and the kernelspec
+  <code>/usr/share/jupyter/kernels/giac/kernel.json</code>, and depends only on
+  libgiac, libzmq and OpenSSL's libcrypto. Then:</p>
+<pre class="sh"><code>jotter --kernel giac</code></pre>
+  <p>or pick <b>Giac</b> as the kernel in JupyterLab or VS&nbsp;Code.</p>
+
+  <h3>From source</h3>
+<pre class="sh"><code>sudo apt install cmake pkgconf libgiac-dev libzmq3-dev libssl-dev nlohmann-json3-dev
+cmake -S . -B build &amp;&amp; cmake --build build
+ctest --test-dir build --output-on-failure</code></pre>
+  <p>The test starts the kernel with a signed connection file and drives it
+  over ZeroMQ like a real client: execution, errors, plots, completion, help,
+  both kinds of interrupt, and shutdown. Built and tested against Giac 1.9.0
+  as packaged in Debian&nbsp;13 and Ubuntu&nbsp;26.04.</p>
+</section>
+
+<section id="syntax">
+  <h2>Syntax highlighting</h2>
+  <p>No editor or notebook front end ships a Giac grammar, so the kernel brings
+  one: <code>Giac.sublime-syntax</code>, installed in
+  <code>/usr/share/giac-kernel/</code>. It colours keywords, Giac's own
+  ~1900 commands (taken from libgiac itself), your functions, numbers, strings
+  and comments, and reads <code>y''</code> as derivative primes.</p>
+  <p>Tools built on syntect read it directly: copy it to
+  <code>~/.config/bat/syntaxes/</code> for bat, or to
+  <code>~/.config/jotter/syntaxes/</code> for a jotter that loads user grammars. Front ends that only
+  take a hint get <code>pygments_lexer</code> "matlab" in
+  <code>kernel_info</code>, the closest existing grammar.</p>
+</section>
+
+<section id="design">
+  <h2>How it fits together</h2>
+  <dl class="parts">
+    <dt><code>src/wire.cc</code></dt><dd>the Jupyter wire protocol 5.3:
+    connection file, HMAC-SHA256 signing, multipart framing on libzmq.</dd>
+    <dt><code>src/engine.cc</code></dt><dd>everything that touches Giac: parse,
+    evaluate, LaTeX, 2D SVG, help and completion.</dd>
+    <dt><code>src/plot3d.cc</code></dt><dd>3D surfaces and curves to SVG.</dd>
+    <dt><code>src/main.cc</code></dt><dd>the five sockets. The main thread
+    evaluates; a heartbeat thread and a control thread keep answering, so
+    interrupt and shutdown get through during a long computation.</dd>
+  </dl>
+</section>
+
+<section id="licence">
+  <h2>Licence</h2>
+  <p>GPL-3.0-or-later, the same as Giac. See
+  <a href="https://github.com/sandbranch/giac-kernel/blob/main/LICENSE">LICENSE</a>.
+  Giac itself is the work of Bernard Parisse, Universit&eacute; Grenoble Alpes.</p>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p><a href="https://github.com/sandbranch/giac-kernel">Source on GitHub</a>
+  <span class="sep">/</span> <a href="https://github.com/sandbranch/giac-kernel/issues">Issues</a>
+  <span class="sep">/</span> <a href="https://github.com/sandbranch/giac-kernel#readme">README</a>
+  <span class="sep">/</span> <a href="https://github.com/sandbranch">More from sandbranch</a></p>
+</footer>
+
+</body>
+</html>
